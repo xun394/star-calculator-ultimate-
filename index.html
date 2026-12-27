@@ -1,0 +1,338 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#090d19">
+<title>STAR CALCULATOR ULTIMATE</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090d19;color:#edf3ff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{text-align:center;padding:25px 12px 18px;background:linear-gradient(135deg,#101c3c,#17102c)}
+header h1{font-size:25px;letter-spacing:2px;margin:0;color:#8bbcff}
+header p{font-size:12px;color:#9baaca}
+nav{display:flex;gap:8px;padding:12px;overflow-x:auto;background:#10172a;position:sticky;top:0;z-index:5}
+nav button{white-space:nowrap;border:1px solid #34466b;background:#182440;color:#bcd3ff;border-radius:10px;padding:11px 15px}
+nav button.active{background:#356de0;color:white}
+main{max-width:850px;margin:auto;padding:14px}
+.panel{display:none;background:#111a2e;border:1px solid #263858;border-radius:17px;padding:16px;margin-bottom:15px}
+.panel.active{display:block}
+h2{font-size:19px;color:#9dc4ff;margin-top:2px}
+h3{font-size:15px;color:#b7ccf4}
+.display{background:#070d19;border:1px solid #304568;border-radius:12px;padding:16px;margin-bottom:12px;min-height:70px;overflow-wrap:anywhere}
+#expression{font-size:14px;color:#93a8cb;min-height:22px}
+#result{font-size:27px;text-align:right;color:#fff;margin-top:7px;min-height:34px}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.keys button{min-height:52px;border:1px solid #2d4268;background:#1a2946;color:#e9f1ff;border-radius:11px;font-size:17px}
+.keys button.op{background:#243e6d;color:#a9ceff}
+.keys button.equal{background:#326fe1;color:white}
+.keys button.danger{background:#63304a}
+input{width:100%;background:#080f20;border:1px solid #3a527a;border-radius:9px;padding:11px;color:white;font-size:16px;margin:5px 0 12px}
+label{display:block;color:#b5c7e7;font-size:14px}
+.action{background:#326fe1;color:white;border:0;border-radius:10px;padding:12px 17px;font-size:15px;margin:5px 4px 5px 0}
+.resultbox{background:#091326;border:1px solid #2c4268;border-radius:12px;padding:13px;margin-top:12px;line-height:1.9;overflow-wrap:anywhere}
+.good{color:#83e2b1}.warn{color:#ffd17b}
+.range{accent-color:#65a1ff}
+canvas{width:100%;height:330px;background:#070e1b;border:1px solid #344968;border-radius:12px;display:block}
+.small{font-size:12px;color:#91a4c6;line-height:1.7}
+.coefficients{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.coefficients label{font-size:13px}
+.coefficients input{min-width:0}
+@media(max-width:430px){main{padding:9px}.panel{padding:12px}.keys{gap:6px}.keys button{min-height:47px;font-size:15px}.coefficients{gap:5px}}
+</style>
+</head>
+<body>
+<header>
+<h1>✦ STAR CALCULATOR ✦</h1>
+<p>ULTIMATE · SCIENTIFIC · EQUATION · GRAPH</p>
+</header>
+
+<nav>
+<button class="active" data-tab="calc">科学计算</button>
+<button data-tab="equation">方程求解</button>
+<button data-tab="graph">函数绘图</button>
+</nav>
+
+<main>
+<section class="panel active" id="calc">
+<h2>✦ 科学计算器</h2>
+<div class="display">
+<div id="expression">准备就绪</div>
+<div id="result">0</div>
+</div>
+<div class="small">角度模式：<button class="action" id="angleMode">DEG</button> 支持 + − × ÷、幂、括号、三角函数、对数和阶乘。</div>
+<div class="keys" id="keys">
+<button class="danger" data-v="AC">AC</button>
+<button class="op" data-v="DEL">DEL</button>
+<button class="op" data-v="(">(</button>
+<button class="op" data-v=")">)</button>
+<button data-v="sin(">sin</button>
+<button data-v="cos(">cos</button>
+<button data-v="tan(">tan</button>
+<button class="op" data-v="^">xʸ</button>
+<button data-v="sqrt(">√</button>
+<button data-v="log(">log</button>
+<button data-v="ln(">ln</button>
+<button class="op" data-v="!">n!</button>
+<button data-v="π">π</button>
+<button data-v="e">e</button>
+<button data-v="%">%</button>
+<button class="op" data-v="/">÷</button>
+<button data-v="7">7</button>
+<button data-v="8">8</button>
+<button data-v="9">9</button>
+<button class="op" data-v="*">×</button>
+<button data-v="4">4</button>
+<button data-v="5">5</button>
+<button data-v="6">6</button>
+<button class="op" data-v="-">−</button>
+<button data-v="1">1</button>
+<button data-v="2">2</button>
+<button data-v="3">3</button>
+<button class="op" data-v="+">+</button>
+<button data-v="0">0</button>
+<button data-v=".">.</button>
+<button class="op" data-v="ANS">ANS</button>
+<button class="equal" data-v="=">=</button>
+</div>
+</section>
+
+<section class="panel" id="equation">
+<h2>✦ 一元二次方程求解</h2>
+<p class="small">标准形式：ax² + bx + c = 0</p>
+<label>系数 a</label><input id="qa" type="number" step="any" value="1">
+<label>系数 b</label><input id="qb" type="number" step="any" value="-5">
+<label>系数 c</label><input id="qc" type="number" step="any" value="6">
+<button class="action" id="solve">计算 Δ 和方程的根</button>
+<div class="resultbox" id="equationResult">等待计算……</div>
+</section>
+
+<section class="panel" id="graph">
+<h2>✦ 二次函数绘图</h2>
+<p class="small">函数：y = ax² + bx + c。调整滑块或输入数字，图像会自动更新。</p>
+<div class="coefficients">
+<label>a<input id="ga" type="number" step="0.1" value="1"></label>
+<label>b<input id="gb" type="number" step="0.1" value="-2"></label>
+<label>c<input id="gc" type="number" step="0.1" value="-3"></label>
+</div>
+<div id="sliders"></div>
+<div class="resultbox" id="graphInfo"></div>
+<canvas id="plot"></canvas>
+<p class="small">横轴为 x，纵轴为 y。图像根据当前系数自动绘制。</p>
+<button class="action" id="resetGraph">恢复默认系数</button>
+</section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+document.querySelectorAll("nav button").forEach(btn=>{
+ btn.addEventListener("click",()=>{
+  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+  document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+  btn.classList.add("active");
+  $(btn.dataset.tab).classList.add("active");
+  if(btn.dataset.tab==="graph")drawGraph();
+ });
+});
+
+let expr="",ans=0,degree=true;
+const expression=$("expression"),result=$("result");
+$("angleMode").onclick=()=>{
+ degree=!degree;
+ $("angleMode").textContent=degree?"DEG":"RAD";
+};
+
+function tokenize(s){
+ const tokens=[];
+ let i=0;
+ while(i<s.length){
+  if(/\s/.test(s[i])){i++;continue}
+  const rest=s.slice(i);
+  const number=rest.match(/^(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?/i);
+  const word=rest.match(/^[a-zA-Z]+/);
+  if(number){tokens.push({type:"num",v:Number(number[0])});i+=number[0].length;continue}
+  if(word){tokens.push({type:"word",v:word[0].toLowerCase()});i+=word[0].length;continue}
+  if("+-*/^!()%".includes(s[i])){tokens.push({type:s[i],v:s[i]});i++;continue}
+  if(s[i]==="π"){tokens.push({type:"word",v:"pi"});i++;continue}
+  throw Error("存在不支持的字符："+s[i]);
+ }
+ return tokens;
+}
+function parseMath(source){
+ const t=tokenize(source);let p=0;
+ const peek=()=>t[p];
+ const take=()=>t[p++];
+ const need=type=>{if(!peek()||peek().type!==type)throw Error("表达式不完整");return take()};
+ function primary(){
+  let q=peek();
+  if(!q)throw Error("表达式不完整");
+  if(q.type==="+"){take();return primary()}
+  if(q.type==="-"){take();return -primary()}
+  if(q.type==="num"){take();return q.v}
+  if(q.type==="("){take();let v=add();need(")");return v}
+  if(q.type==="word"){
+   take();
+   if(q.v==="pi")return Math.PI;
+   if(q.v==="e")return Math.E;
+   const name=q.v;
+   if(!["sin","cos","tan","sqrt","log","ln","abs"].includes(name))throw Error("未知函数："+name);
+   need("(");const x=add();need(")");
+   if(name==="sin")return Math.sin(degree?x*Math.PI/180:x);
+   if(name==="cos")return Math.cos(degree?x*Math.PI/180:x);
+   if(name==="tan")return Math.tan(degree?x*Math.PI/180:x);
+   if(name==="sqrt"){if(x<0)throw Error("负数不能进行实数平方根");return Math.sqrt(x)}
+   if(name==="log"){if(x<=0)throw Error("log 的输入必须大于 0");return Math.log10(x)}
+   if(name==="ln"){if(x<=0)throw Error("ln 的输入必须大于 0");return Math.log(x)}
+   return Math.abs(x);
+  }
+  throw Error("表达式格式错误");
+ }
+ function postfix(){
+  let x=primary();
+  while(peek()&&(peek().type==="!"||peek().type==="%")){
+   let op=take().type;
+   if(op==="!"){
+    if(x<0||x>170||!Number.isInteger(x))throw Error("阶乘仅支持 0 到 170 的整数");
+    let v=1;for(let i=2;i<=x;i++)v*=i;x=v;
+   }else{x=x/100}
+  }
+  return x;
+ }
+ function power(){
+  let x=postfix();
+  if(peek()&&peek().type==="^"){take();x=Math.pow(x,unary())}
+  return x;
+ }
+ function unary(){return power()}
+ function mul(){
+  let x=unary();
+  while(peek()&&["*","/"].includes(peek().type)){
+   let op=take().type,y=unary();
+   if(op==="*" )x*=y;
+   else {if(y===0)throw Error("不能除以零");x/=y}
+  }
+  return x;
+ }
+ function add(){
+  let x=mul();
+  while(peek()&&["+","-"].includes(peek().type)){
+   let op=take().type,y=mul();
+   x=op==="+"?x+y:x-y;
+  }
+  return x;
+ }
+ const value=add();
+ if(p<t.length)throw Error("表达式格式错误");
+ if(!Number.isFinite(value))throw Error("结果超出有效范围");
+ return value;
+}
+function updateDisplay(){expression.textContent=expr||"准备就绪"}
+$("keys").addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;
+ const v=b.dataset.v;
+ if(v==="AC"){expr="";result.textContent="0";updateDisplay();return}
+ if(v==="DEL"){expr=expr.slice(0,-1);updateDisplay();return}
+ if(v==="="){
+  try{ans=parseMath(expr);result.textContent=Number(ans.toPrecision(12)).toString();expression.textContent=expr+" ="}
+  catch(err){result.textContent="错误";expression.textContent=err.message}
+  return;
+ }
+ if(v==="ANS")expr+=String(ans);
+ else expr+=v;
+ updateDisplay();
+});
+document.addEventListener("keydown",e=>{
+ if(document.activeElement.tagName==="INPUT")return;
+ if(/^[0-9.+\-*/()%!]$/.test(e.key)){expr+=e.key;updateDisplay()}
+ else if(e.key==="Enter"){document.querySelector('[data-v="="]').click()}
+ else if(e.key==="Backspace"){expr=expr.slice(0,-1);updateDisplay()}
+ else if(e.key==="Escape"){expr="";result.textContent="0";updateDisplay()}
+});
+
+function solveEquation(){
+ const a=Number($("qa").value),b=Number($("qb").value),c=Number($("qc").value);
+ const out=$("equationResult");
+ if(![a,b,c].every(Number.isFinite)){out.textContent="请输入有效数字。";return}
+ if(a===0){
+  if(b===0){out.textContent=c===0?"恒等式：所有实数都是解。":"无解。";return}
+  out.innerHTML="这不是一元二次方程。<br>一次方程的根：x = "+(-c/b);
+  return;
+ }
+ const d=b*b-4*a*c;
+ let html="<b>判别式 Δ = b² - 4ac</b><br>Δ = "+d+"<br>";
+ if(d>0){
+  const x1=(-b+Math.sqrt(d))/(2*a),x2=(-b-Math.sqrt(d))/(2*a);
+  html+='<span class="good">有两个不相等的实数根：</span><br>x₁ = '+x1+'<br>x₂ = '+x2;
+ }else if(d===0){
+  html+='<span class="good">有两个相等的实数根：</span><br>x₁ = x₂ = '+(-b/(2*a));
+ }else{
+  const real=-b/(2*a),imag=Math.sqrt(-d)/(2*Math.abs(a));
+  html+='<span class="warn">没有实数根，有两个共轭复数根：</span><br>x₁ = '+real+' + '+imag+'i<br>x₂ = '+real+' - '+imag+'i';
+ }
+ out.innerHTML=html;
+}
+$("solve").onclick=solveEquation;
+
+const ids=["ga","gb","gc"];
+const ranges={ga:[-5,5,.1],gb:[-10,10,.1],gc:[-10,10,.1]};
+ids.forEach(id=>{
+ const [min,max,step]=ranges[id];
+ const wrap=document.createElement("label");
+ wrap.textContent=id==="ga"?"a 滑动调节":id==="gb"?"b 滑动调节":"c 滑动调节";
+ const slider=document.createElement("input");
+ slider.type="range";slider.className="range";slider.min=min;slider.max=max;slider.step=step;slider.value=$(id).value;
+ slider.addEventListener("input",()=>{$(id).value=slider.value;drawGraph()});
+ $(id).addEventListener("input",()=>{slider.value=$(id).value;drawGraph()});
+ wrap.appendChild(slider);$("sliders").appendChild(wrap);
+});
+ids.forEach(id=>$(id).addEventListener("input",drawGraph));
+
+function drawGraph(){
+ const a=Number($("ga").value),b=Number($("gb").value),c=Number($("gc").value);
+ if(![a,b,c].every(Number.isFinite))return;
+ const canvas=$("plot"),rect=canvas.getBoundingClientRect();
+ if(!rect.width)return;
+ const dpr=window.devicePixelRatio||1;
+ canvas.width=rect.width*dpr;canvas.height=330*dpr;
+ const ctx=canvas.getContext("2d");ctx.scale(dpr,dpr);
+ const w=rect.width,h=330;
+ const xmin=-10,xmax=10,ymin=-10,ymax=10;
+ const X=x=>(x-xmin)/(xmax-xmin)*w;
+ const Y=y=>h-(y-ymin)/(ymax-ymin)*h;
+ ctx.strokeStyle="#243654";ctx.lineWidth=1;
+ for(let x=-10;x<=10;x++){
+  ctx.beginPath();ctx.moveTo(X(x),0);ctx.lineTo(X(x),h);ctx.stroke();
+ }
+ for(let y=-10;y<=10;y++){
+  ctx.beginPath();ctx.moveTo(0,Y(y));ctx.lineTo(w,Y(y));ctx.stroke();
+ }
+ ctx.strokeStyle="#91a9d0";ctx.lineWidth=1.5;
+ ctx.beginPath();ctx.moveTo(0,Y(0));ctx.lineTo(w,Y(0));ctx.stroke();
+ ctx.beginPath();ctx.moveTo(X(0),0);ctx.lineTo(X(0),h);ctx.stroke();
+ ctx.fillStyle="#9eb3d6";ctx.font="11px sans-serif";
+ ctx.fillText("x",w-14,Y(0)-8);ctx.fillText("y",X(0)+7,12);
+ ctx.strokeStyle="#65aaff";ctx.lineWidth=2.5;ctx.beginPath();
+ let started=false;
+ for(let px=0;px<=w;px++){
+  const x=xmin+px/w*(xmax-xmin),y=a*x*x+b*x+c;
+  if(!Number.isFinite(y)||y<ymin-100||y>ymax+100){started=false;continue}
+  if(!started){ctx.moveTo(px,Y(y));started=true}else ctx.lineTo(px,Y(y));
+ }
+ ctx.stroke();
+ const vertex=a!==0?-b/(2*a):null;
+ let info="当前函数：y = "+a+"x² + ("+b+")x + ("+c+")";
+ if(a!==0)info+="<br>对称轴：x = "+vertex+"<br>顶点：("+vertex+", "+(a*vertex*vertex+b*vertex+c)+")";
+ else info+="<br>这是一次函数或常数函数。";
+ $("graphInfo").innerHTML=info;
+}
+$("resetGraph").onclick=()=>{
+ $("ga").value=1;$("gb").value=-2;$("gc").value=-3;
+ document.querySelectorAll("#sliders input").forEach((s,i)=>s.value=[1,-2,-3][i]);
+ drawGraph();
+};
+window.addEventListener("resize",drawGraph);
+solveEquation();drawGraph();
+</script>
+</body>
+</html>
